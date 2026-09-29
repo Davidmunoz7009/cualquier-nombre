@@ -1,0 +1,191 @@
+name: Build IPA
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Crear codigo de la app
+        run: |
+          mkdir -p src
+          cat > src/App.swift <<'SWIFT_EOF'
+          import SwiftUI
+
+          @main
+          struct DynamicIslandIOSApp: App {
+              var body: some Scene {
+                  WindowGroup { ContentView() }
+              }
+          }
+
+          struct ContentView: View {
+              @State private var expanded = false
+              @State private var showSettings = false
+              @State private var isPlaying = false
+              @State private var progress = 0.42
+              @State private var volume = 0.7
+              @State private var themeDark = true
+
+              var body: some View {
+                  ZStack {
+                      LinearGradient(colors: themeDark ? [.black, Color(red:0.06,green:0.07,blue:0.10)] : [.white, .gray.opacity(0.12)], startPoint: .top, endPoint: .bottom)
+                          .ignoresSafeArea()
+
+                      VStack(spacing: 30) {
+                          Text("Dynamic Island")
+                              .font(.largeTitle.bold())
+                              .foregroundStyle(themeDark ? Color.white : Color.black)
+                              .padding(.top, 30)
+
+                          Spacer()
+
+                          IslandView(expanded: expanded, isPlaying: isPlaying, progress: progress, volume: volume) {
+                              withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { expanded.toggle() }
+                          } playPause: {
+                              withAnimation { isPlaying.toggle() }
+                          } settings: {
+                              showSettings = true
+                          }
+
+                          Text("Toca la isla para expandirla")
+                              .foregroundStyle(.secondary)
+                              .font(.subheadline)
+
+                          Spacer()
+                      }
+                      .padding()
+                  }
+                  .sheet(isPresented: $showSettings) {
+                      SettingsView(themeDark: $themeDark, volume: $volume)
+                          .presentationDetents([.medium])
+                  }
+              }
+          }
+
+          struct IslandView: View {
+              let expanded: Bool
+              let isPlaying: Bool
+              let progress: Double
+              let volume: Double
+              let toggle: () -> Void
+              let playPause: () -> Void
+              let settings: () -> Void
+
+              var body: some View {
+                  VStack(spacing: 12) {
+                      HStack(spacing: 12) {
+                          Circle()
+                              .fill(.white.opacity(0.12))
+                              .frame(width: 32, height: 32)
+                              .overlay(Image(systemName: isPlaying ? "music.note" : "waveform").foregroundStyle(.white))
+
+                          VStack(alignment: .leading, spacing: 2) {
+                              Text(isPlaying ? "Reproduciendo" : "Dynamic Island")
+                                  .font(.caption.bold())
+                                  .foregroundStyle(.white)
+                              if expanded { Text(isPlaying ? "Now Playing" : "Listo") .font(.caption2).foregroundStyle(.white.opacity(0.6)) }
+                          }
+
+                          Spacer()
+
+                          if expanded {
+                              Button(action: playPause) { Image(systemName: isPlaying ? "pause.fill" : "play.fill") }
+                              Button(action: settings) { Image(systemName: "gearshape.fill") }
+                          } else {
+                              Circle().fill(isPlaying ? Color.green : Color.white.opacity(0.2)).frame(width: 8, height: 8)
+                          }
+                      }
+                      .foregroundStyle(.white)
+
+                      if expanded {
+                          ProgressView(value: progress)
+                              .tint(.white)
+                          HStack {
+                              Image(systemName: "speaker.wave.1.fill")
+                              Slider(value: .constant(volume))
+                              Image(systemName: "speaker.wave.3.fill")
+                          }
+                          .font(.caption)
+                          .foregroundStyle(.white.opacity(0.7))
+                      }
+                  }
+                  .padding(.horizontal, 18)
+                  .padding(.vertical, 14)
+                  .frame(maxWidth: expanded ? 350 : 210)
+                  .background(.black, in: RoundedRectangle(cornerRadius: expanded ? 28 : 22, style: .continuous))
+                  .shadow(color: .black.opacity(0.35), radius: 22, y: 12)
+                  .contentShape(Rectangle())
+                  .onTapGesture(perform: toggle)
+                  .animation(.spring(response: 0.35, dampingFraction: 0.8), value: expanded)
+              }
+          }
+
+          struct SettingsView: View {
+              @Binding var themeDark: Bool
+              @Binding var volume: Double
+              var body: some View {
+                  NavigationStack {
+                      Form {
+                          Section("Apariencia") {
+                              Toggle("Modo oscuro", isOn: $themeDark)
+                          }
+                          Section("Volumen") {
+                              Slider(value: $volume)
+                          }
+                          Section("Widgets") {
+                              Label("Now Playing", systemImage: "music.note")
+                              Label("Recursos", systemImage: "chart.bar.xaxis")
+                              Label("URL", systemImage: "link")
+                          }
+                      }
+                      .navigationTitle("Ajustes")
+                  }
+              }
+          }
+
+          SWIFT_EOF
+          cat > src/Info.plist <<'PLIST_EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>CFBundleDisplayName</key><string>Dynamic Island</string>
+          <key>CFBundleExecutable</key><string>DynamicIslandIOS</string>
+          <key>CFBundleIdentifier</key><string>com.david.dynamicisland</string>
+          <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+          <key>CFBundleName</key><string>DynamicIslandIOS</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleShortVersionString</key><string>1.0.0</string>
+          <key>CFBundleVersion</key><string>1</string>
+          <key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
+          <key>MinimumOSVersion</key><string>16.0</string>
+          <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+          <key>UILaunchScreen</key><dict/>
+          </dict></plist>
+          PLIST_EOF
+
+      - name: Compilar
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          xcrun --sdk iphoneos swiftc -parse-as-library -O \
+            -target arm64-apple-ios16.0 -sdk "$SDK" \
+            src/App.swift -o src/DynamicIslandIOS
+
+      - name: Crear .ipa
+        run: |
+          mkdir -p Payload/DynamicIslandIOS.app
+          cp src/DynamicIslandIOS Payload/DynamicIslandIOS.app/
+          cp src/Info.plist Payload/DynamicIslandIOS.app/Info.plist
+          zip -qr DynamicIslandIOS.ipa Payload
+
+      - name: Publicar Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: DynamicIslandIOS build ${{ github.run_number }}
+          files: DynamicIslandIOS.ipa
