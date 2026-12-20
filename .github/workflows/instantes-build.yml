@@ -55,9 +55,22 @@ jobs:
           APP_PATH="$RUNNER_TEMP/InstantesDerivedData/Build/Products/Release-iphoneos/Instantes.app"
           test -d "$APP_PATH"
           test -f "$APP_PATH/Info.plist"
+          python3 - "$APP_PATH/Info.plist" <<'PY'
+          import plistlib, sys
+          path = sys.argv[1]
+          with open(path, "rb") as f:
+              info = plistlib.load(f)
+          info["CFBundleDisplayName"] = "Instantes"
+          info["NSCameraUsageDescription"] = "Instantes necesita la cámara para guardar fotos de tus recuerdos."
+          info["NSPhotoLibraryUsageDescription"] = "Instantes necesita acceder a las fotos que elijas para guardarlas en tus recuerdos."
+          info["UISupportedInterfaceOrientations"] = ["UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown"]
+          with open(path, "wb") as f:
+              plistlib.dump(info, f)
+          PY
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist" | grep -Fx 'com.david.instantes'
           /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :NSPhotoLibraryUsageDescription' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP_PATH/Info.plist"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/Instantes.app"
           cd "$RUNNER_TEMP/ipa"
