@@ -1,0 +1,24 @@
+name: Instantes
+options:
+  bundleIdPrefix: com.david
+  deploymentTarget:
+    iOS: "16.1"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Instantes:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    info:
+      path: Config/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.david.instantes
+        PRODUCT_NAME: Instantes
+        TARGETED_DEVICE_FAMILY: "1"
