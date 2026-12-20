@@ -65,6 +65,7 @@ jobs:
           info["NSPhotoLibraryUsageDescription"] = "Instantes necesita acceder a las fotos que elijas para guardarlas en tus recuerdos."
           info["NSPhotoLibraryAddUsageDescription"] = "Instantes guarda en tu fototeca las fotos que haces desde la aplicación."
           info["UIRequiresFullScreen"] = True
+          info["UILaunchScreen"] = {}
           info["UISupportedInterfaceOrientations"] = ["UIInterfaceOrientationPortrait"]
           with open(path, "wb") as f:
               plistlib.dump(info, f)
@@ -73,6 +74,7 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :NSPhotoLibraryUsageDescription' "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :NSPhotoLibraryAddUsageDescription' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :UILaunchScreen' "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP_PATH/Info.plist"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/Instantes.app"
