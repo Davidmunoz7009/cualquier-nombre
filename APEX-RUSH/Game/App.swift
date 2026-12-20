@@ -81,6 +81,7 @@ final class RaceEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         super.init()
         buildScene()
         player = makeCar(color: UIColor(red: 0.88, green: 0.055, blue: 0.035, alpha: 1), number: "01")
+        player.addChildNode(camera)
         scene.rootNode.addChildNode(player)
         let colors: [UIColor] = [.systemBlue, .systemYellow, .systemGreen, .systemPurple, .white, .systemOrange, .systemTeal]
         for i in 0..<7 {
@@ -199,7 +200,6 @@ final class RaceEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         camera.camera = cam
         camera.position = SCNVector3(0, 7.5, 19)
         camera.eulerAngles = SCNVector3(-0.18, 0, 0)
-        player.addChildNode(camera)
     }
 
     private func makeCar(color: UIColor, number: String) -> SCNNode {
