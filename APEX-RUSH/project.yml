@@ -1,0 +1,61 @@
+name: ApexRush
+options:
+  bundleIdPrefix: com.david
+  deploymentTarget:
+    iOS: "16.1"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  ApexRush:
+    type: application
+    platform: iOS
+    sources:
+      - path: Game
+      - path: Shared
+    dependencies:
+      - target: RaceLiveActivity
+        embed: true
+    info:
+      path: Game/Info.plist
+      properties:
+        CFBundleDisplayName: "APEX RUSH"
+        NSSupportsLiveActivities: true
+        UIUserInterfaceStyle: Dark
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        CFBundleURLTypes:
+          - CFBundleURLName: com.david.apexrush
+            CFBundleURLSchemes:
+              - apexrush
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.david.apexrush
+        PRODUCT_NAME: ApexRush
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+  RaceLiveActivity:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: RaceLiveActivity
+      - path: Shared
+    info:
+      path: RaceLiveActivity/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.david.apexrush.LiveActivity
+        PRODUCT_NAME: RaceLiveActivity
+        TARGETED_DEVICE_FAMILY: "1"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: NO
