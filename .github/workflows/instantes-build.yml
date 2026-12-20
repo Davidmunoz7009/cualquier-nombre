@@ -1,0 +1,73 @@
+name: Build Instantes unsigned IPA
+
+on:
+  push:
+    branches:
+      - instantes-memory-app
+    paths:
+      - "Instantes/**"
+      - ".github/workflows/instantes-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Instantes for iPhone
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Instantes
+        uses: actions/checkout@v4
+        with:
+          ref: instantes-memory-app
+
+      - name: Select Xcode
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: Instantes
+        run: xcodegen generate
+
+      - name: Build for physical iPhone (arm64, unsigned)
+        working-directory: Instantes
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project Instantes.xcodeproj \
+            -scheme Instantes \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/InstantesDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Validate app metadata and package IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/InstantesDerivedData/Build/Products/Release-iphoneos/Instantes.app"
+          test -d "$APP_PATH"
+          test -f "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist" | grep -Fx 'com.david.instantes'
+          /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :NSPhotoLibraryUsageDescription' "$APP_PATH/Info.plist"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/Instantes.app"
+          cd "$RUNNER_TEMP/ipa"
+          ditto -c -k --sequesterRsrc --keepParent Payload "$RUNNER_TEMP/Instantes-unsigned.ipa"
+          unzip -t "$RUNNER_TEMP/Instantes-unsigned.ipa"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Instantes-unsigned-IPA
+          path: ${{ runner.temp }}/Instantes-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
