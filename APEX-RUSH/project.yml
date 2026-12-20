@@ -20,20 +20,7 @@ targets:
       - target: RaceLiveActivity
         embed: true
     info:
-      path: Game/Info.plist
-      properties:
-        CFBundleDisplayName: "APEX RUSH"
-        NSSupportsLiveActivities: true
-        UIUserInterfaceStyle: Dark
-        UIStatusBarHidden: true
-        UIViewControllerBasedStatusBarAppearance: false
-        UISupportedInterfaceOrientations:
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
-        CFBundleURLTypes:
-          - CFBundleURLName: com.david.apexrush
-            CFBundleURLSchemes:
-              - apexrush
+      path: Config/App-Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.david.apexrush
@@ -47,10 +34,7 @@ targets:
       - path: RaceLiveActivity
       - path: Shared
     info:
-      path: RaceLiveActivity/Info.plist
-      properties:
-        NSExtension:
-          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+      path: Config/LiveActivity-Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.david.apexrush.LiveActivity
