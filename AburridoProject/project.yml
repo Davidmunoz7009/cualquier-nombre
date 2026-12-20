@@ -21,11 +21,19 @@ targets:
         embed: true
     info:
       path: Aburrido/Info.plist
+      properties:
+        CFBundleDisplayName: "Aburrido??"
+        NSSupportsLiveActivities: true
+        UIUserInterfaceStyle: Dark
+        CFBundleURLTypes:
+          - CFBundleURLName: com.david.aburrido
+            CFBundleURLSchemes:
+              - aburrido
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.david.aburrido
         PRODUCT_NAME: Aburrido
-        INFOPLIST_KEY_CFBundleDisplayName: "Aburrido??"
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
   AburridoLiveActivity:
     type: app-extension
@@ -35,10 +43,14 @@ targets:
       - path: Shared
     info:
       path: LiveActivity/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.david.aburrido.LiveActivity
         PRODUCT_NAME: AburridoLiveActivity
+        TARGETED_DEVICE_FAMILY: "1"
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
         GENERATE_INFOPLIST_FILE: NO
