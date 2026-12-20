@@ -101,6 +101,7 @@ final class Game: ObservableObject {
         score += piece.cells.count * 10
         coins += max(1, piece.cells.count / 3)
         pieces[selected] = nil
+        if pieces[selected] == nil { selected = pieces.firstIndex(where: { $0 != nil }) ?? 0 }
         clearLines()
         if pieces.allSatisfy({ $0 == nil }) { deal() }
         save()
@@ -121,7 +122,7 @@ final class Game: ObservableObject {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
-    func useHammer() { guard coins >= 35 else { show("Necesitas 35 monedas"); return }; coins -= 35; tool = .hammer; show("Toca un bloque para romperlo") }
+    func useHammer() { guard coins >= 35 else { show("Necesitas 35 monedas"); return }; tool = .hammer; show("Toca un bloque para romperlo") }
     func useBomb() { guard coins >= 85 else { show("Necesitas 85 monedas"); return }; coins -= 0; tool = .bomb; show("Toca el centro de la bomba 3×3") }
     func shuffle() {
         guard coins >= 55 else { show("Necesitas 55 monedas"); return }
