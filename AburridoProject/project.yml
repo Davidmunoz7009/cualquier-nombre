@@ -1,0 +1,44 @@
+name: Aburrido
+options:
+  bundleIdPrefix: com.david
+  deploymentTarget:
+    iOS: "16.1"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Aburrido:
+    type: application
+    platform: iOS
+    sources:
+      - path: Aburrido
+      - path: Shared
+    dependencies:
+      - target: AburridoLiveActivity
+        embed: true
+    info:
+      path: Aburrido/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.david.aburrido
+        PRODUCT_NAME: Aburrido
+        INFOPLIST_KEY_CFBundleDisplayName: "Aburrido??"
+        GENERATE_INFOPLIST_FILE: NO
+  AburridoLiveActivity:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LiveActivity
+      - path: Shared
+    info:
+      path: LiveActivity/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.david.aburrido.LiveActivity
+        PRODUCT_NAME: AburridoLiveActivity
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: NO
