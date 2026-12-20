@@ -1,0 +1,78 @@
+name: Build Aburrido unsigned IPA
+
+on:
+  push:
+    branches:
+      - aburrido-ipa
+    paths:
+      - "AburridoProject/**"
+      - ".github/workflows/build-unsigned-ipa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build iPhone IPA (unsigned)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Aburrido source
+        uses: actions/checkout@v4
+        with:
+          ref: aburrido-ipa
+
+      - name: Select Xcode
+        run: |
+          echo "Xcode version:"
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: AburridoProject
+        run: xcodegen generate
+
+      - name: Build for physical iPhone (arm64, no signing)
+        working-directory: AburridoProject
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project Aburrido.xcodeproj \
+            -scheme Aburrido \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/AburridoDerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/AburridoDerivedData/Build/Products/Release-iphoneos/Aburrido.app"
+          test -d "$APP_PATH"
+          test -f "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          ditto "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/Aburrido.app"
+          if [ -d "$RUNNER_TEMP/ipa/Payload/Aburrido.app/PlugIns/AburridoLiveActivity.appex" ]; then
+            echo "Live Activity extension embedded."
+          else
+            echo "::error::Live Activity extension missing from app bundle."
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/ipa"
+          ditto -c -k --sequesterRsrc --keepParent Payload "$RUNNER_TEMP/Aburrido-unsigned.ipa"
+          unzip -l "$RUNNER_TEMP/Aburrido-unsigned.ipa" | head -40
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aburrido-unsigned-IPA
+          path: ${{ runner.temp }}/Aburrido-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
