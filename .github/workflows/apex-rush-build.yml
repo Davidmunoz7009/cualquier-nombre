@@ -5,7 +5,7 @@ on:
     branches:
       - apex-rush-simulator
     paths:
-      - "APEX-RUSH-source.zip"
+      - "APEX-RUSH/**"
       - ".github/workflows/apex-rush-build.yml"
   workflow_dispatch:
 
@@ -26,9 +26,6 @@ jobs:
         run: |
           xcodebuild -version
           xcodebuild -showsdks
-
-      - name: Unpack project
-        run: unzip -q APEX-RUSH-source.zip -d .
 
       - name: Install XcodeGen
         run: brew install xcodegen
