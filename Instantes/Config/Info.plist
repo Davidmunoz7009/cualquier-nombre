@@ -8,13 +8,16 @@
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 <key>CFBundleShortVersionString</key><string>1.0</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleVersion</key><string>2</string>
 <key>MinimumOSVersion</key><string>16.1</string>
 <key>UIDeviceFamily</key><array><integer>1</integer></array>
 <key>LSRequiresIPhoneOS</key><true/>
 <key>UIUserInterfaceStyle</key><string>Automatic</string>
+<key>UIRequiresFullScreen</key><true/>
+<key>UILaunchStoryboardName</key><string>LaunchScreen</string>
 <key>NSCameraUsageDescription</key><string>Instantes necesita la cámara para guardar fotos de tus recuerdos.</string>
 <key>NSPhotoLibraryUsageDescription</key><string>Instantes necesita acceder a las fotos que elijas para guardarlas en tus recuerdos.</string>
+<key>NSPhotoLibraryAddUsageDescription</key><string>Instantes guarda en tu fototeca las fotos que haces desde la aplicación.</string>
 <key>UISupportedInterfaceOrientations</key>
-<array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string></array>
+<array><string>UIInterfaceOrientationPortrait</string></array>
 </dict></plist>
