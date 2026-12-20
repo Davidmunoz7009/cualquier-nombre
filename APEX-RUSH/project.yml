@@ -20,13 +20,23 @@ targets:
       - target: RaceLiveActivity
         embed: true
     info:
-      path: Config/App-Info.plist
+      properties:
+        CFBundleDisplayName: "APEX RUSH"
+        NSSupportsLiveActivities: true
+        UIUserInterfaceStyle: Dark
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: false
+        UIRequiresFullScreen: true
+        NSMotionUsageDescription: "APEX RUSH utiliza el giroscopio para girar el coche inclinando el iPhone."
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.david.apexrush
         PRODUCT_NAME: ApexRush
         TARGETED_DEVICE_FAMILY: "1"
-        GENERATE_INFOPLIST_FILE: NO
+        GENERATE_INFOPLIST_FILE: YES
   RaceLiveActivity:
     type: app-extension
     platform: iOS
@@ -34,7 +44,9 @@ targets:
       - path: RaceLiveActivity
       - path: Shared
     info:
-      path: Config/LiveActivity-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.david.apexrush.LiveActivity
@@ -42,4 +54,4 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
-        GENERATE_INFOPLIST_FILE: NO
+        GENERATE_INFOPLIST_FILE: YES
