@@ -346,12 +346,12 @@ final class RaceEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
     private func asphaltTexture() -> UIImage {
         UIGraphicsImageRenderer(size: CGSize(width: 512, height: 512)).image { ctx in
             UIColor(red: 0.10, green: 0.115, blue: 0.13, alpha: 1).setFill()
-            ctx.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
+            ctx.cgContext.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
             for i in 0..<7000 {
                 let x = CGFloat((i * 73 + i * i * 7) % 512)
                 let y = CGFloat((i * 191 + i * 11) % 512)
                 UIColor(white: i.isMultiple(of: 2) ? 0.9 : 0.02, alpha: 0.025).setFill()
-                ctx.fill(CGRect(x: x, y: y, width: 1.3, height: 1.3))
+                ctx.cgContext.fill(CGRect(x: x, y: y, width: 1.3, height: 1.3))
             }
         }
     }
