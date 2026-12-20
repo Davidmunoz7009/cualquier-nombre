@@ -67,7 +67,7 @@ final class RaceEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
     private let length = 469.0
     private var playerDistance = 0.0
     private var botDistances = (0..<7).map { Double(20 + $0 * 24) }
-    private var botSpeeds = (0..<7).map { Double(48 + ($0 % 4) * 2 - ($0 % 2) * 2) }
+    private var botSpeeds: [Double] = [48, 52, 48, 54, 49, 53, 50]
     private var bots: [SCNNode] = []
     private var player = SCNNode()
     private var camera = SCNNode()
@@ -339,21 +339,28 @@ final class RaceEngine: NSObject, ObservableObject, SCNSceneRendererDelegate {
         nitroOn = false; braking = false; lane = 0
         countdownTime = 3; countdown = 3
         botDistances = (0..<7).map { Double(20 + $0 * 24) }
-        botSpeeds = (0..<7).map { Double(48 + ($0 % 4) * 2 - ($0 % 2) * 2) }
+        botSpeeds = [48, 52, 48, 54, 49, 53, 50]
         placeCars()
     }
 
     private func asphaltTexture() -> UIImage {
-        UIGraphicsImageRenderer(size: CGSize(width: 512, height: 512)).image { ctx in
-            UIColor(red: 0.10, green: 0.115, blue: 0.13, alpha: 1).setFill()
-            ctx.cgContext.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
-            for i in 0..<7000 {
-                let x = CGFloat((i * 73 + i * i * 7) % 512)
-                let y = CGFloat((i * 191 + i * 11) % 512)
-                UIColor(white: i.isMultiple(of: 2) ? 0.9 : 0.02, alpha: 0.025).setFill()
-                ctx.cgContext.fill(CGRect(x: x, y: y, width: 1.3, height: 1.3))
+        let size = CGSize(width: 512, height: 512)
+        let rendererFormat = UIGraphicsImageRendererFormat()
+        rendererFormat.scale = 1
+        let imageRenderer = UIGraphicsImageRenderer(size: size, format: rendererFormat)
+        let image = imageRenderer.image { imageContext in
+            let cg = imageContext.cgContext
+            cg.setFillColor(UIColor(red: 0.10, green: 0.115, blue: 0.13, alpha: 1).cgColor)
+            cg.fill(CGRect(origin: .zero, size: size))
+            for index in 0..<7000 {
+                let xValue = (index * 73 + index * index * 7) % 512
+                let yValue = (index * 191 + index * 11) % 512
+                let grey: CGFloat = index.isMultiple(of: 2) ? 0.9 : 0.02
+                cg.setFillColor(UIColor(white: grey, alpha: 0.025).cgColor)
+                cg.fill(CGRect(x: CGFloat(xValue), y: CGFloat(yValue), width: 1.3, height: 1.3))
             }
         }
+        return image
     }
 
     private func environmentMap() -> UIImage {
