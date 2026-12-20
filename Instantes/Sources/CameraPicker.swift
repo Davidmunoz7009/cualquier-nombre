@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import Photos
 
 struct CameraPicker: UIViewControllerRepresentable {
     var onImage: (UIImage?) -> Void
@@ -31,7 +32,17 @@ struct CameraPicker: UIViewControllerRepresentable {
         }
 
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            onImage(info[.originalImage] as? UIImage)
+            guard let image = info[.originalImage] as? UIImage else {
+                onImage(nil)
+                return
+            }
+
+            // Photos captured with the in-app camera are also copied to the
+            // user's iOS Photos library. The app keeps its own private copy too.
+            if picker.sourceType == .camera {
+                UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
+            }
+            onImage(image)
         }
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
